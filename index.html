@@ -505,6 +505,17 @@ html .shell #modelBtn,html #modelBtn{width:auto;min-width:38px;max-width:none}
 .file-chip.busy{opacity:.7}
 .file-chip.busy .sz{animation:wyBlink 1.2s ease-in-out infinite}
 @keyframes wyBlink{50%{opacity:.35}}
+.followups{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0 24px;animation:wyRise .5s var(--spring) backwards}
+.followups button{border:1px solid var(--hx-line2);background:var(--hx-glass);color:var(--hx-ink2);border-radius:999px;padding:8px 14px;font:500 13.5px var(--hx-font);cursor:pointer;text-align:left;transition:transform .2s var(--spring),border-color .2s,color .2s}
+.followups button:hover{border-color:var(--hx-accent);color:var(--hx-ink);transform:translateY(-2px)}
+@media (max-width:560px){.followups{margin-left:0}}
+.diagram{margin:12px 0;border:1px solid var(--hx-line2);border-radius:16px;background:var(--hx-glass);overflow:hidden}
+.diagram .dg-svg{padding:14px;overflow-x:auto;display:flex;justify-content:center}.diagram svg{max-width:100%;height:auto}
+.diagram figcaption{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--hx-line)}
+.diagram pre{display:none;margin:0;border-top:1px solid var(--hx-line)}.diagram.show-src pre{display:block}
+.persona-grid{display:flex;flex-wrap:wrap;gap:8px}
+.persona-grid button{border:1px solid var(--hx-line2);background:var(--hx-hover);color:var(--hx-ink2);border-radius:999px;padding:7px 14px;font:500 13.5px var(--hx-font);cursor:pointer;transition:border-color .2s,background .2s}
+.persona-grid button[aria-pressed="true"]{background:var(--hx-accent-soft);border-color:var(--hx-accent);color:var(--hx-ink);font-weight:700}
 #modelBtn{margin-left:14px;gap:6px;padding:0 10px 0 9px;height:34px;border:1px solid var(--hx-line2);border-radius:999px;background:var(--hx-hover);flex:none}
 #modelBtn:hover{border-color:var(--hx-accent)}
 #modelBtn svg:first-child{color:var(--hx-accent)}
@@ -1900,7 +1911,7 @@ html[data-theme="dark"] .icon-btn.copied{color:#6EE7A0!important}
 .ex-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .ex-tx b{font-weight:700}.ex-tx span{font-size:12.5px;color:var(--hx-ink3);line-height:1.35}
 .ex-learn{--c0:#5B41D4;--c1:#9B7BFF}.ex-write{--c0:#E2572B;--c1:#F6B26B}.ex-plan{--c0:#D2367A;--c1:#F59AB9}.ex-notes{--c0:#1E8F5E;--c1:#7ED6A5}
-.ex-time{--c0:#2563D9;--c1:#5FC3E4}.ex-tools{--c0:#475569;--c1:#94A3B8}.ex-memory{--c0:#7C3AED;--c1:#C084FC}.ex-sunday{--c0:#1D1452;--c1:#F39AB4}
+.ex-dev{--c0:#1D4ED8;--c1:#60A5FA}.ex-biz{--c0:#B45309;--c1:#FBBF24}.ex-life{--c0:#047857;--c1:#6EE7B7}.ex-time{--c0:#2563D9;--c1:#5FC3E4}.ex-tools{--c0:#475569;--c1:#94A3B8}.ex-memory{--c0:#7C3AED;--c1:#C084FC}.ex-sunday{--c0:#1D1452;--c1:#F39AB4}
 #exploreSheet{width:min(760px,100%)}
 
 /* ---------- comfort: text size + true black ---------- */
@@ -2310,7 +2321,9 @@ const cfg = {
   ambVol: typeof savedCfg.ambVol === "number" ? Math.max(0, Math.min(1, savedCfg.ambVol)) : .5,
   textSize: ["s", "m", "l", "xl"].includes(savedCfg.textSize) ? savedCfg.textSize : "m",
   oled: !!savedCfg.oled,
-  split: savedCfg.split !== false
+  split: savedCfg.split !== false,
+  persona: typeof savedCfg.persona === "string" ? savedCfg.persona : "",
+  followups: savedCfg.followups !== false
 };
 /* seasonal looks. "auto" follows the calendar; a specific key forces it; "off" = the usual theme */
 const SEASONS = {
@@ -2469,7 +2482,7 @@ const I18N = {
     save: "Simpan", saved: "Pengaturan disimpan", close: "Tutup",
     memTitle: "Memori", memSub: "Hal yang Wayyuh AI ingat tentangmu. Ikut terkirim di setiap percakapan.", memAdd: "Tambah, misal: aku suka kopi tanpa gula",
     memEmpty: "Belum ada memori. Tambahkan di bawah, ketik /ingat …, atau bilang \"ingat ya, aku …\" di chat.",
-    secAccount: "Akun", accTitle: "Satu akun untuk semua datamu", accIntro: "Masuk untuk menyimpan chat, memori, proyek, catatan, tugas, dan pengaturanmu di United Wayyuh Server, lalu lanjutkan dari perangkat mana pun.", accSignIn: "Masuk", accSignUp: "Daftar", accEmail: "Email", accPass: "Kata sandi", accPassH: "Minimal 8 karakter.", accForgot: "Lupa kata sandi?", accTerms: "Dengan masuk atau mendaftar, kamu menyetujui", accTermsL: "Ketentuan Layanan", accPrivL: "Kebijakan Privasi", accAnd: "dan", accWorking: "Memproses…", accNeedEmail: "Isi alamat email yang valid dulu.", accErrCreds: "Email atau kata sandi salah.", accErrConfirm: "Email belum dikonfirmasi. Cek kotak masukmu.", accErrWeak: "Kata sandi terlalu lemah. Pakai minimal 8 karakter.", accErrRate: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.", accErrNet: "Tidak bisa terhubung ke server akun. Periksa internetmu.", accErrMail: "Alamat email ini belum bisa dipakai untuk mendaftar. Coba alamat lain atau hubungi halo@7mit.org.", accErrOther: "Gagal: {msg}", accErrOtherAcct: "Perangkat ini masih berisi data akun lain ({email}). Masuk ke akun itu dulu, lalu pilih Keluar agar data perangkat dibersihkan.", accConfirmSent: "Cek emailmu: tautan konfirmasi dikirim ke {email}. Setelah dikonfirmasi, kamu masuk otomatis.", accRecoverSent: "Jika email itu terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim.", accWelcome: "Berhasil masuk. Menyinkronkan data…", accSynced: "Data akun diperbarui", accUpToDate: "Sudah yang terbaru", accSyncing: "Menyinkronkan…", accSyncErr: "Gagal sinkron: {msg}", accSyncOk: "Tersinkron {when}", accSyncIdle: "Siap disinkronkan", accSkipped: "{n} chat terlalu besar dan dilewati", accJustNow: "baru saja", accAgo: "{n} menit lalu", accSyncNow: "Sinkronkan sekarang", accSignOut: "Keluar", accSignOutConfirm: "Ketuk lagi: data perangkat dihapus setelah tersimpan", accSignOutFail: "Belum bisa menyimpan ke akun, jadi data perangkat tidak dihapus. Coba lagi saat online.", accNewPass: "Kata sandi baru", accChangePass: "Ubah kata sandi", accPassChanged: "Kata sandi diubah.", accRecovery: "Atur kata sandi baru untuk akunmu di bawah ini.", accCloudData: "Data cloud", accCloudNote: "Menghapus data cloud tidak menghapus data di perangkat ini.", accWipe: "Hapus data cloud", accWipeConfirm: "Ketuk lagi untuk menghapus semua data cloud", accWiped: "Data cloud dihapus.", accDeleteNote: "Untuk menghapus akun sepenuhnya, kirim email dari alamat akunmu ke halo@7mit.org.", accGoSignIn: "Masuk atau daftar", accGoogle: "Lanjutkan dengan Google", accOr: "atau dengan email", navTerms: "Ketentuan", navPrivacy: "Privasi", dataNoteAcc: "Chat, memori, dan pengaturanmu disimpan di akunmu (United Wayyuh Server) dan di perangkat ini. Pesan yang kamu kirim dikirim ke server AI untuk dijawab.", memImport: "Import dari AI lain", memImpTitle: "Import memori ke Wayyuh AI", memImpSub: "Pindahkan hal yang sudah diingat AI lain tentangmu. Hasilnya masuk ke daftar memori di perangkat ini.", memImpStep1: "Salin prompt ini ke chat dengan penyedia AI-mu yang lain", memImpLang: "Bahasa prompt", memImpStep2: "Tempel hasilnya di bawah untuk menambahkannya ke memori Wayyuh AI", memImpPaste: "Tempel detail memorimu di sini", memImpFound: "{n} entri terdeteksi", memImpNone: "Belum ada entri yang bisa dibaca. Pakai format [YYYY-MM-DD] - isi entri.", memImpAdd: "Tambah ke memori", memImpBack: "Kembali", memImpDone: "{n} memori ditambahkan, {d} dilewati (sudah ada)", memClear: "Hapus semua", memAuto: "otomatis", memExists: "Sudah ada di memori", forget: "Lupakan",
+    secAccount: "Akun", accTitle: "Satu akun untuk semua datamu", accIntro: "Masuk untuk menyimpan chat, memori, proyek, catatan, tugas, dan pengaturanmu di United Wayyuh Server, lalu lanjutkan dari perangkat mana pun.", accSignIn: "Masuk", accSignUp: "Daftar", accEmail: "Email", accPass: "Kata sandi", accPassH: "Minimal 8 karakter.", accForgot: "Lupa kata sandi?", accTerms: "Dengan masuk atau mendaftar, kamu menyetujui", accTermsL: "Ketentuan Layanan", accPrivL: "Kebijakan Privasi", accAnd: "dan", accWorking: "Memproses…", accNeedEmail: "Isi alamat email yang valid dulu.", accErrCreds: "Email atau kata sandi salah.", accErrConfirm: "Email belum dikonfirmasi. Cek kotak masukmu.", accErrWeak: "Kata sandi terlalu lemah. Pakai minimal 8 karakter.", accErrRate: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.", accErrNet: "Tidak bisa terhubung ke server akun. Periksa internetmu.", accErrMail: "Alamat email ini belum bisa dipakai untuk mendaftar. Coba alamat lain atau hubungi halo@7mit.org.", accErrOther: "Gagal: {msg}", accErrOtherAcct: "Perangkat ini masih berisi data akun lain ({email}). Masuk ke akun itu dulu, lalu pilih Keluar agar data perangkat dibersihkan.", accConfirmSent: "Cek emailmu: tautan konfirmasi dikirim ke {email}. Setelah dikonfirmasi, kamu masuk otomatis.", accRecoverSent: "Jika email itu terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim.", accWelcome: "Berhasil masuk. Menyinkronkan data…", accSynced: "Data akun diperbarui", accUpToDate: "Sudah yang terbaru", accSyncing: "Menyinkronkan…", accSyncErr: "Gagal sinkron: {msg}", accSyncOk: "Tersinkron {when}", accSyncIdle: "Siap disinkronkan", accSkipped: "{n} chat terlalu besar dan dilewati", accJustNow: "baru saja", accAgo: "{n} menit lalu", accSyncNow: "Sinkronkan sekarang", accSignOut: "Keluar", accSignOutConfirm: "Ketuk lagi: data perangkat dihapus setelah tersimpan", accSignOutFail: "Belum bisa menyimpan ke akun, jadi data perangkat tidak dihapus. Coba lagi saat online.", accNewPass: "Kata sandi baru", accChangePass: "Ubah kata sandi", accPassChanged: "Kata sandi diubah.", accRecovery: "Atur kata sandi baru untuk akunmu di bawah ini.", accCloudData: "Data cloud", accCloudNote: "Menghapus data cloud tidak menghapus data di perangkat ini.", accWipe: "Hapus data cloud", accWipeConfirm: "Ketuk lagi untuk menghapus semua data cloud", accWiped: "Data cloud dihapus.", accDeleteNote: "Untuk menghapus akun sepenuhnya, kirim email dari alamat akunmu ke halo@7mit.org.", accGoSignIn: "Masuk atau daftar", accGoogle: "Lanjutkan dengan Google", accOr: "atau dengan email", navTerms: "Ketentuan", navPrivacy: "Privasi", dataNoteAcc: "Chat, memori, dan pengaturanmu disimpan di akunmu (United Wayyuh Server) dan di perangkat ini. Pesan yang kamu kirim dikirim ke server AI untuk dijawab.", persona: "Persona", personaNone: "Tanpa persona", personaH: "Peran yang dimainkan Wayyuh AI di semua chat. Ketuk lagi untuk mematikan.", personaOn: "Persona aktif: {name}", personaOff: "Persona dimatikan", followupsL: "Saran pertanyaan lanjutan", followupsH: "Tampilkan tiga saran pertanyaan setelah jawaban panjang.", refineAns: "Ubah jawaban", saveNote: "Simpan ke catatan", noteSaved: "Tersimpan di catatan. Lihat dengan /catatan.", diagramCopy: "Salin kode", diagramSvg: "Unduh SVG", diagramCode: "Kode", memImport: "Import dari AI lain", memImpTitle: "Import memori ke Wayyuh AI", memImpSub: "Pindahkan hal yang sudah diingat AI lain tentangmu. Hasilnya masuk ke daftar memori di perangkat ini.", memImpStep1: "Salin prompt ini ke chat dengan penyedia AI-mu yang lain", memImpLang: "Bahasa prompt", memImpStep2: "Tempel hasilnya di bawah untuk menambahkannya ke memori Wayyuh AI", memImpPaste: "Tempel detail memorimu di sini", memImpFound: "{n} entri terdeteksi", memImpNone: "Belum ada entri yang bisa dibaca. Pakai format [YYYY-MM-DD] - isi entri.", memImpAdd: "Tambah ke memori", memImpBack: "Kembali", memImpDone: "{n} memori ditambahkan, {d} dilewati (sudah ada)", memClear: "Hapus semua", memAuto: "otomatis", memExists: "Sudah ada di memori", forget: "Lupakan",
     installed: "Wayyuh AI sudah terpasang", greetMorning: "Selamat pagi", greetNoon: "Selamat siang", greetAfternoon: "Selamat sore", greetNight: "Selamat malam",
     untitled: "Percakapan baru", renamed: "Nama diganti", moved: "Dipindahkan ke {p}",
     paletteTitle: "Alat Wayyuh AI"
@@ -2568,7 +2581,7 @@ const I18N = {
     save: "Save", saved: "Settings saved", close: "Close",
     memTitle: "Memory", memSub: "Things Wayyuh AI remembers about you. Sent with every conversation.", memAdd: "Add, e.g.: I like my coffee without sugar",
     memEmpty: "No memories yet. Add one below, type /ingat …, or say \"remember that I …\" in chat.",
-    secAccount: "Account", accTitle: "One account for all your data", accIntro: "Sign in to keep your chats, memory, projects, notes, tasks and settings on United Wayyuh Server and pick up on any device.", accSignIn: "Sign in", accSignUp: "Create account", accEmail: "Email", accPass: "Password", accPassH: "At least 8 characters.", accForgot: "Forgot password?", accTerms: "By signing in or creating an account, you agree to the", accTermsL: "Terms of Service", accPrivL: "Privacy Policy", accAnd: "and", accWorking: "Working…", accNeedEmail: "Enter a valid email address first.", accErrCreds: "Wrong email or password.", accErrConfirm: "Email not confirmed yet. Check your inbox.", accErrWeak: "That password is too weak. Use at least 8 characters.", accErrRate: "Too many attempts. Wait a moment and try again.", accErrNet: "Can't reach the account server. Check your internet.", accErrMail: "This email address can't be used to sign up yet. Try another address or contact halo@7mit.org.", accErrOther: "Failed: {msg}", accErrOtherAcct: "This device still holds another account's data ({email}). Sign in to that account first, then choose Sign out to clear the device.", accConfirmSent: "Check your email: a confirmation link was sent to {email}. Once confirmed, you're signed in automatically.", accRecoverSent: "If that email is registered, a password reset link has been sent.", accWelcome: "Signed in. Syncing your data…", accSynced: "Account data updated", accUpToDate: "Already up to date", accSyncing: "Syncing…", accSyncErr: "Sync failed: {msg}", accSyncOk: "Synced {when}", accSyncIdle: "Ready to sync", accSkipped: "{n} chats were too large and skipped", accJustNow: "just now", accAgo: "{n} min ago", accSyncNow: "Sync now", accSignOut: "Sign out", accSignOutConfirm: "Tap again: device data is cleared once saved", accSignOutFail: "Couldn't save to your account yet, so device data was kept. Try again when online.", accNewPass: "New password", accChangePass: "Change password", accPassChanged: "Password changed.", accRecovery: "Set a new password for your account below.", accCloudData: "Cloud data", accCloudNote: "Deleting cloud data doesn't delete the data on this device.", accWipe: "Delete cloud data", accWipeConfirm: "Tap again to delete all cloud data", accWiped: "Cloud data deleted.", accDeleteNote: "To delete your account entirely, email halo@7mit.org from your account's address.", accGoSignIn: "Sign in or create account", accGoogle: "Continue with Google", accOr: "or with email", navTerms: "Terms", navPrivacy: "Privacy", dataNoteAcc: "Your chats, memory and settings are stored in your account (United Wayyuh Server) and on this device. The messages you send go to the AI server to be answered.", memImport: "Import from another AI", memImpTitle: "Import memory to Wayyuh AI", memImpSub: "Bring over what another AI already remembers about you. Entries join the memory list on this device.", memImpStep1: "Copy this prompt into a chat with your other AI provider", memImpLang: "Prompt language", memImpStep2: "Paste the results below to add them to Wayyuh AI's memory", memImpPaste: "Paste your memory details here", memImpFound: "{n} entries found", memImpNone: "No readable entries yet. Use the format [YYYY-MM-DD] - entry.", memImpAdd: "Add to memory", memImpBack: "Back", memImpDone: "{n} memories added, {d} skipped (already there)", memClear: "Delete all", memAuto: "auto", memExists: "Already in memory", forget: "Forget",
+    secAccount: "Account", accTitle: "One account for all your data", accIntro: "Sign in to keep your chats, memory, projects, notes, tasks and settings on United Wayyuh Server and pick up on any device.", accSignIn: "Sign in", accSignUp: "Create account", accEmail: "Email", accPass: "Password", accPassH: "At least 8 characters.", accForgot: "Forgot password?", accTerms: "By signing in or creating an account, you agree to the", accTermsL: "Terms of Service", accPrivL: "Privacy Policy", accAnd: "and", accWorking: "Working…", accNeedEmail: "Enter a valid email address first.", accErrCreds: "Wrong email or password.", accErrConfirm: "Email not confirmed yet. Check your inbox.", accErrWeak: "That password is too weak. Use at least 8 characters.", accErrRate: "Too many attempts. Wait a moment and try again.", accErrNet: "Can't reach the account server. Check your internet.", accErrMail: "This email address can't be used to sign up yet. Try another address or contact halo@7mit.org.", accErrOther: "Failed: {msg}", accErrOtherAcct: "This device still holds another account's data ({email}). Sign in to that account first, then choose Sign out to clear the device.", accConfirmSent: "Check your email: a confirmation link was sent to {email}. Once confirmed, you're signed in automatically.", accRecoverSent: "If that email is registered, a password reset link has been sent.", accWelcome: "Signed in. Syncing your data…", accSynced: "Account data updated", accUpToDate: "Already up to date", accSyncing: "Syncing…", accSyncErr: "Sync failed: {msg}", accSyncOk: "Synced {when}", accSyncIdle: "Ready to sync", accSkipped: "{n} chats were too large and skipped", accJustNow: "just now", accAgo: "{n} min ago", accSyncNow: "Sync now", accSignOut: "Sign out", accSignOutConfirm: "Tap again: device data is cleared once saved", accSignOutFail: "Couldn't save to your account yet, so device data was kept. Try again when online.", accNewPass: "New password", accChangePass: "Change password", accPassChanged: "Password changed.", accRecovery: "Set a new password for your account below.", accCloudData: "Cloud data", accCloudNote: "Deleting cloud data doesn't delete the data on this device.", accWipe: "Delete cloud data", accWipeConfirm: "Tap again to delete all cloud data", accWiped: "Cloud data deleted.", accDeleteNote: "To delete your account entirely, email halo@7mit.org from your account's address.", accGoSignIn: "Sign in or create account", accGoogle: "Continue with Google", accOr: "or with email", navTerms: "Terms", navPrivacy: "Privacy", dataNoteAcc: "Your chats, memory and settings are stored in your account (United Wayyuh Server) and on this device. The messages you send go to the AI server to be answered.", persona: "Persona", personaNone: "No persona", personaH: "The role Wayyuh AI plays in every chat. Tap again to turn it off.", personaOn: "Persona on: {name}", personaOff: "Persona off", followupsL: "Follow-up suggestions", followupsH: "Show three suggested questions after longer answers.", refineAns: "Refine answer", saveNote: "Save to notes", noteSaved: "Saved to notes. See them with /notes.", diagramCopy: "Copy code", diagramSvg: "Download SVG", diagramCode: "Code", memImport: "Import from another AI", memImpTitle: "Import memory to Wayyuh AI", memImpSub: "Bring over what another AI already remembers about you. Entries join the memory list on this device.", memImpStep1: "Copy this prompt into a chat with your other AI provider", memImpLang: "Prompt language", memImpStep2: "Paste the results below to add them to Wayyuh AI's memory", memImpPaste: "Paste your memory details here", memImpFound: "{n} entries found", memImpNone: "No readable entries yet. Use the format [YYYY-MM-DD] - entry.", memImpAdd: "Add to memory", memImpBack: "Back", memImpDone: "{n} memories added, {d} skipped (already there)", memClear: "Delete all", memAuto: "auto", memExists: "Already in memory", forget: "Forget",
     installed: "Wayyuh AI is installed", greetMorning: "Good morning", greetNoon: "Good afternoon", greetAfternoon: "Good afternoon", greetNight: "Good evening",
     untitled: "New conversation", renamed: "Renamed", moved: "Moved to {p}",
     paletteTitle: "Wayyuh AI tools"
@@ -2681,6 +2694,7 @@ function contextBlock({ compact = false, digest = "" } = {}){
   if (cfg.len === "singkat") lines.push("Panjang jawaban: sesingkat mungkin, langsung ke inti.");
   if (cfg.len === "detail") lines.push("Panjang jawaban: lengkap dan rinci, beri contoh bila membantu.");
   lines.push("Tulis rumus matematika/sains dengan LaTeX: $...$ di dalam kalimat, $$...$$ untuk rumus di baris sendiri. Jangan pakai $ untuk mata uang (tulis USD/Rp).");
+  { const pe = personaOf(cfg.persona); if (pe) lines.push("Peran yang dimainkan (ikuti selama aman): " + pe.p); }
   if (cfg.guru) lines.push("MODE GURU AKTIF: jangan langsung memberi jawaban akhir soal/PR. Bimbing langkah demi langkah dengan pertanyaan pancingan dan petunjuk kecil, satu langkah per balasan, cek pemahaman pengguna, dan beri pujian saat benar. Baru beri jawaban lengkap bila pengguna sudah mencoba dan memintanya lagi, atau bila pertanyaannya bukan soal latihan.");
   { const w = typeof wxContext === "function" ? wxContext() : ""; if (w) lines.push(w); }
   if (seasonInfo()) lines.push(seasonInfo().ai);
@@ -3441,6 +3455,7 @@ function texToText(tex){
 }
 // syntax highlighting with highlight.js when it has loaded
 function highlightIn(root){
+  if (root) renderDiagrams(root);
   if (!window.hljs || !root) return;
   root.querySelectorAll("pre code").forEach(el => {
     if (el.dataset.hl) return;
@@ -3862,14 +3877,45 @@ const CMDS = [
   ["baru","new","local","","","Mulai percakapan baru","Start a new conversation","memory"],
   ["bantuan","help","local","","","Semua alat Wayyuh AI","All of Wayyuh AI's tools","sunday"],
   ["salin","copy","local","","","Salin jawaban terakhir","Copy the last answer","sunday"],
-  ["tema","theme","local","otomatis/terang/gelap","auto/light/dark","Ganti tampilan terang atau gelap","Switch between light and dark","sunday"]
+  ["tema","theme","local","otomatis/terang/gelap","auto/light/dark","Ganti tampilan terang atau gelap","Switch between light and dark","sunday"],
+  ["balas","reply","ai","pesan yang dibalas","message to reply to","Draft balasan: formal, ramah, singkat","Draft replies: formal, friendly, short","write"],
+  ["email","email","ai","tujuan email","email goal","Email lengkap dengan subjek","A complete email with a subject line","write"],
+  ["nada","tone","ai","nada teks","tone text","Ubah nada tulisan: formal, santai, tegas…","Change a text's tone: formal, casual, firm…","write"],
+  ["caption","caption","ai","topik","topic","Caption media sosial dengan hashtag","Social media captions with hashtags","write"],
+  ["judul","hooks","ai","topik","topic","12 judul dan kalimat pembuka yang menarik","12 catchy titles and hooks","write"],
+  ["bandingkan","compare","ai","A vs B","A vs B","Tabel perbandingan dan rekomendasi","A comparison table and a recommendation","plan"],
+  ["keputusan","decide","ai","pilihan yang bikin bingung","the choice you're stuck on","Bantu memutuskan: kriteria, nilai, risiko","Help deciding: criteria, scores, risks","plan"],
+  ["belajar","study","ai","topik","topic","Rencana belajar 7 hari beserta latihan","A 7-day study plan with exercises","learn"],
+  ["kartu","flashcards","ai","topik atau teks","topic or text","12 flashcard tanya-jawab","12 question-and-answer flashcards","learn"],
+  ["debug","debug","ai","kode dan error","code and error","Cari penyebab bug dan perbaikannya","Find a bug's cause and its fix","dev"],
+  ["review","review","ai","kode","code","Code review: bug, keamanan, performa","Code review: bugs, security, performance","dev"],
+  ["regex","regex","ai","pola yang dicari","pattern to match","Buat regex lengkap dengan contoh","A regex with examples","dev"],
+  ["sql","sql","ai","query yang dibutuhkan","query you need","Tulis query SQL dari deskripsi","Write a SQL query from a description","dev"],
+  ["tes","tests","ai","kode","code","Buat unit test dari kode","Generate unit tests for code","dev"],
+  ["lamaran","cover","ai","posisi dan perusahaan","role and company","Surat lamaran kerja yang meyakinkan","A convincing cover letter","biz"],
+  ["cv","cv","ai","pengalamanmu","your experience","Ubah pengalaman jadi poin CV","Turn experience into CV bullets","biz"],
+  ["wawancara","interview","ai","posisi","role","Persiapan wawancara kerja","Job interview prep","biz"],
+  ["bisnis","business","ai","ide bisnis","business idea","Evaluasi ide bisnis dan cara mengujinya","Evaluate a business idea and how to test it","biz"],
+  ["swot","swot","ai","bisnis atau ide","business or idea","Analisis SWOT dan strategi","SWOT analysis and strategies","biz"],
+  ["notulen","minutes","ai","catatan rapat","meeting notes","Notulen rapat dan tindak lanjut","Meeting minutes and action items","biz"],
+  ["pitch","pitch","ai","produk atau ide","product or idea","Pitch 1 kalimat, 30 detik, dan 5 slide","A 1-line, 30-second, and 5-slide pitch","biz"],
+  ["liburan","trip","ai","tujuan dan jumlah hari","destination and days","Itinerary liburan per hari","A day-by-day trip itinerary","life"],
+  ["makan","meals","ai","tujuan dan pantangan","goal and restrictions","Rencana makan 7 hari dan daftar belanja","A 7-day meal plan and shopping list","life"],
+  ["olahraga","workout","ai","tujuan dan waktu luang","goal and free time","Program olahraga mingguan","A weekly workout program","life"],
+  ["anggaran","budget","ai","penghasilan dan kebutuhan","income and needs","Susun anggaran bulanan","Build a monthly budget","life"],
+  ["hadiah","gift","ai","untuk siapa dan budget","who for and budget","10 ide hadiah","10 gift ideas","life"],
+  ["analisis","analyze","ai","data atau pertanyaan","data or question","Analisis data tempel atau berkas CSV","Analyse pasted data or a CSV file","tools"],
+  ["ocr","ocr","ai","","","Salin teks dari gambar yang dilampirkan","Copy the text from an attached image","tools"],
+  ["diagram","diagram","ai","apa yang digambar","what to draw","Buat diagram alur, urutan, atau ERD","Draw a flowchart, sequence, or ERD","tools"],
+  ["mindmap","mindmap","ai","topik","topic","Mind map yang tergambar otomatis","A mind map that draws itself","tools"],
+  ["rangkumchat","chatsum","ai","","","Rangkum chat ini dan daftar tindak lanjut","Summarise this chat with a to-do list","memory"]
 ].map(([id, en, type, argId, argEn, dId, dEn, group]) => ({ id, en, type, argId, argEn, dId, dEn, group }));
 const CMD_BY = {};
 for (const c of CMDS){ CMD_BY[c.id] = c; CMD_BY[c.en] = c; }
 const cmdName = id => cfg.lang === "en" ? CMD_BY[id].en : id;
 const cmdArg = c => cfg.lang === "en" ? c.argEn : c.argId;
 const cmdDesc = c => cfg.lang === "en" ? c.dEn : c.dId;
-const CMD_GROUPS = [["learn","Belajar","Learn"],["write","Menulis","Writing"],["plan","Ide & rencana","Ideas & plans"],["notes","Catatan & tugas","Notes & tasks"],
+const CMD_GROUPS = [["learn","Belajar","Learn"],["write","Menulis","Writing"],["dev","Koding","Coding"],["biz","Bisnis & karier","Business & career"],["life","Sehari-hari","Daily life"],["plan","Ide & rencana","Ideas & plans"],["notes","Catatan & tugas","Notes & tasks"],
   ["time","Waktu","Time"],["tools","Alat","Tools"],["memory","Memori & riwayat","Memory & history"],["sunday","Wayyuh AI","Wayyuh AI"]];
 const AI_PROMPTS = {
   ringkas: a => L(`Ringkas teks berikut menjadi poin-poin singkat:\n\n${a}`, `Summarize the following text into short bullet points:\n\n${a}`),
@@ -3884,6 +3930,185 @@ const AI_PROMPTS = {
   cerita: a => L(`Tulis cerita pendek orisinal (sekitar 250 kata) dengan tema: ${a}`, `Write an original short story (about 250 words) on the theme: ${a}`),
   motivasi: () => L("Berikan satu kalimat penyemangat orisinal yang hangat dan singkat untuk hari ini.", "Give one warm, short, original line of encouragement for today.")
 };
+
+/* ================= more AI: new tools, personas, follow-up suggestions, answer refiner, diagrams ================= */
+Object.assign(AI_PROMPTS, {
+  // writing
+  balas: a => L(`Buat 3 draf balasan untuk pesan atau email berikut, masing-masing diberi label **Formal**, **Ramah**, dan **Singkat**. Jawab semua pertanyaan di pesan, pertahankan fakta penting, dan jangan mengarang janji, angka, atau data yang tidak ada. Pesan:\n\n${a}`,
+    `Write 3 reply drafts to the message or email below, labelled **Formal**, **Friendly**, and **Short**. Answer every question in it, keep the key facts, and don't invent promises, numbers, or data. Message:\n\n${a}`),
+  email: a => L(`Tulis email lengkap yang siap dikirim: baris Subjek (beri 2 alternatif), salam, isi yang ringkas dan jelas, penutup, dan tanda tangan [Nama]. Tujuan atau konteks: ${a}`,
+    `Write a complete, ready-to-send email: a Subject line (give 2 alternatives), greeting, a clear and concise body, a closing, and a [Name] signature. Goal or context: ${a}`),
+  nada: a => { const [tone, ...r] = a.split(" "), text = r.join(" ").trim();
+    return text ? L(`Tulis ulang teks berikut dengan nada ${tone}. Makna dan fakta tidak boleh berubah. Tampilkan hasilnya saja:\n\n${text}`, `Rewrite the text below in a ${tone} tone. The meaning and facts must not change. Show only the result:\n\n${text}`)
+      : L(`Tulis ulang teks berikut dengan nada yang lebih jelas dan enak dibaca. Tampilkan hasilnya saja:\n\n${a}`, `Rewrite the text below to be clearer and easier to read. Show only the result:\n\n${a}`); },
+  caption: a => L(`Buat 5 caption media sosial tentang: ${a}. Campur gayanya (lucu, informatif, emosional, singkat, bercerita). Akhiri tiap caption dengan 4–6 hashtag yang relevan, lalu beri 1 saran waktu posting.`,
+    `Write 5 social media captions about: ${a}. Mix the styles (funny, informative, emotional, short, storytelling). End each with 4–6 relevant hashtags, then give 1 posting-time suggestion.`),
+  judul: a => L(`Buat 12 judul atau kalimat pembuka (hook) yang menarik tentang: ${a}. Kelompokkan: 4 yang memancing rasa penasaran, 4 yang menjanjikan manfaat jelas, 4 yang memakai angka atau daftar. Jangan clickbait yang menipu.`,
+    `Write 12 catchy titles or hooks about: ${a}. Group them: 4 that spark curiosity, 4 that promise a clear benefit, 4 that use numbers or lists. No misleading clickbait.`),
+  // thinking and deciding
+  bandingkan: a => L(`Bandingkan: ${a}. Buat tabel markdown (kriteria penting sebagai baris), lalu kelebihan dan kekurangan masing-masing, siapa yang cocok memilih yang mana, dan rekomendasi akhir yang tegas beserta alasannya. Bila data tidak pasti (harga, spesifikasi), sebut sebagai perkiraan.`,
+    `Compare: ${a}. Make a markdown table (key criteria as rows), then each option's pros and cons, who should pick which, and a firm final recommendation with reasons. If data is uncertain (prices, specs), mark it as an estimate.`),
+  keputusan: a => L(`Bantu aku mengambil keputusan: ${a}. Langkah: 1) rumuskan opsi, 2) 4–6 kriteria beserta bobotnya, 3) tabel penilaian, 4) risiko dan cara memitigasinya, 5) rekomendasi dan langkah pertama yang bisa dilakukan hari ini. Tutup dengan 2 pertanyaan yang masih kurang untuk memperkuat keputusan.`,
+    `Help me make a decision: ${a}. Steps: 1) frame the options, 2) 4–6 criteria with weights, 3) a scoring table, 4) risks and how to mitigate them, 5) a recommendation and a first step I can take today. End with the 2 questions that would most sharpen the decision.`),
+  // learning
+  belajar: a => L(`Susun rencana belajar 7 hari untuk: ${a}. Tiap hari: tujuan, materi inti, latihan konkret (15–45 menit), dan cara mengecek pemahaman. Tutup dengan 5 pertanyaan uji, kesalahan umum pemula, dan jenis sumber belajar yang cocok (jangan mengarang judul atau tautan yang spesifik).`,
+    `Make a 7-day study plan for: ${a}. Each day: goal, core material, a concrete exercise (15–45 min), and a way to check understanding. End with 5 test questions, common beginner mistakes, and the kinds of resources that fit (don't invent specific titles or links).`),
+  kartu: a => L(`Buat 12 flashcard dari topik atau teks berikut. Format tabel markdown dengan kolom **Pertanyaan** dan **Jawaban**; jawaban maksimal 2 kalimat. Urutkan dari konsep dasar ke yang lebih sulit:\n\n${a}`,
+    `Make 12 flashcards from the topic or text below. Use a markdown table with **Question** and **Answer** columns; answers at most 2 sentences. Order from basic to harder concepts:\n\n${a}`),
+  // code
+  debug: a => L(`Cari penyebab bug berikut. Jelaskan akar masalahnya dengan bahasa yang jelas, tampilkan kode perbaikannya di blok kode, lalu beri 2 cara mencegah masalah serupa. Bila informasi kurang, sebutkan apa yang perlu kuperiksa atau kukirim:\n\n${a}`,
+    `Find the cause of this bug. Explain the root cause plainly, show the fixed code in a code block, then give 2 ways to prevent similar problems. If information is missing, say what I should check or send:\n\n${a}`),
+  review: a => L(`Lakukan code review: keterbacaan, bug potensial, keamanan, performa, dan kasus tepi. Beri daftar temuan berurut tingkat keparahan (Tinggi/Sedang/Rendah) dengan saran perbaikan singkat, lalu tampilkan versi kode yang sudah diperbaiki:\n\n${a}`,
+    `Do a code review: readability, potential bugs, security, performance, and edge cases. List findings by severity (High/Medium/Low) with short fix suggestions, then show the improved code:\n\n${a}`),
+  regex: a => L(`Buat regular expression untuk: ${a}. Beri polanya, penjelasan bagian demi bagian, 5 contoh yang cocok dan 5 yang tidak cocok, serta catatan perbedaan antar bahasa (JavaScript, Python, PCRE) bila ada.`,
+    `Write a regular expression for: ${a}. Give the pattern, a part-by-part explanation, 5 matching and 5 non-matching examples, and notes on differences between languages (JavaScript, Python, PCRE) if any.`),
+  sql: a => L(`Tulis query SQL untuk: ${a}. Sebutkan asumsi skema lebih dulu bila perlu, lalu tampilkan query di blok kode (gaya PostgreSQL), penjelasan singkat, dan saran indeks bila relevan.`,
+    `Write a SQL query for: ${a}. State schema assumptions first if needed, then show the query in a code block (PostgreSQL style), a short explanation, and index suggestions where relevant.`),
+  tes: a => L(`Buat unit test yang lengkap untuk kode berikut: kasus normal, kasus tepi, dan kasus error. Pilih kerangka tes yang paling umum untuk bahasanya dan sebutkan cara menjalankannya:\n\n${a}`,
+    `Write complete unit tests for the code below: normal cases, edge cases, and error cases. Pick the most common test framework for the language and say how to run it:\n\n${a}`),
+  // career and business
+  lamaran: a => L(`Tulis surat lamaran kerja yang meyakinkan untuk: ${a}. Struktur: pembuka yang spesifik, 2 paragraf bukti kecocokan (pakai placeholder [pengalaman] bila tidak diberikan), dan penutup yang aktif. Maksimal 250 kata, lalu beri 3 tips menyesuaikannya.`,
+    `Write a convincing cover letter for: ${a}. Structure: a specific opening, 2 paragraphs showing fit (use [experience] placeholders if none given), and an active close. At most 250 words, then give 3 tips for tailoring it.`),
+  cv: a => L(`Ubah pengalamanku menjadi poin CV yang kuat (rumus: kata kerja aksi + apa yang dilakukan + hasil terukur). Beri 6–8 poin dan tandai [angka?] di tempat yang perlu kuisi dengan angka nyata; jangan mengarang angka. Tambahkan ringkasan profil 3 kalimat:\n\n${a}`,
+    `Turn my experience into strong CV bullets (action verb + what you did + measurable result). Give 6–8 bullets and mark [number?] where I should add a real figure; don't invent numbers. Add a 3-sentence profile summary:\n\n${a}`),
+  wawancara: a => L(`Siapkan aku untuk wawancara posisi: ${a}. Beri 10 pertanyaan yang paling mungkin (campur perilaku, teknis, situasional), tiap pertanyaan dengan kerangka jawaban yang kuat (bukan jawaban jadi), lalu 5 pertanyaan cerdas yang bisa kutanyakan balik dan 3 kesalahan yang harus dihindari.`,
+    `Prepare me for an interview for: ${a}. Give the 10 most likely questions (mix of behavioural, technical, situational), each with a strong answer framework (not a canned answer), then 5 smart questions to ask back and 3 mistakes to avoid.`),
+  bisnis: a => L(`Evaluasi ide bisnis ini seperti konsultan yang jujur: ${a}. Tampilkan: masalah dan pelanggan, proposisi nilai, cara menghasilkan uang, biaya awal kasar, risiko terbesar, cara menguji ide dengan modal kecil dalam 2 minggu, dan skor kelayakan 1–10 dengan alasannya. Tandai asumsi yang perlu diverifikasi.`,
+    `Evaluate this business idea like an honest consultant: ${a}. Show: problem and customer, value proposition, how it makes money, rough startup cost, biggest risk, how to test it cheaply in 2 weeks, and a viability score of 1–10 with reasons. Flag assumptions to verify.`),
+  swot: a => L(`Buat analisis SWOT untuk: ${a}. Tabel 2x2 (Strengths, Weaknesses, Opportunities, Threats) masing-masing 4–5 poin yang spesifik, lalu 3 strategi dari kombinasinya (SO, WO, ST) dan 1 langkah prioritas.`,
+    `Do a SWOT analysis for: ${a}. A 2x2 table (Strengths, Weaknesses, Opportunities, Threats) with 4–5 specific points each, then 3 strategies from the combinations (SO, WO, ST) and 1 priority step.`),
+  notulen: a => L(`Ubah catatan rapat berikut menjadi notulen yang rapi: ringkasan 3 kalimat, keputusan, daftar tindak lanjut dalam tabel (tugas, penanggung jawab, tenggat), dan hal yang masih terbuka. Jangan menambah fakta:\n\n${a}`,
+    `Turn the meeting notes below into tidy minutes: a 3-sentence summary, decisions, an action table (task, owner, deadline), and open items. Don't add facts:\n\n${a}`),
+  pitch: a => L(`Buat pitch untuk: ${a}. Beri: versi 1 kalimat, versi 30 detik (elevator pitch), dan kerangka 5 slide (masalah, solusi, bukti atau traksi, model bisnis, permintaan). Nada meyakinkan tapi jujur.`,
+    `Write a pitch for: ${a}. Give: a 1-sentence version, a 30-second elevator pitch, and a 5-slide outline (problem, solution, proof or traction, business model, the ask). Convincing but honest.`),
+  // daily life
+  liburan: a => L(`Susun itinerary liburan: ${a}. Per hari: pagi, siang, malam, perkiraan waktu tempuh, ide makan, tips hemat, dan cadangan bila hujan. Tutup dengan estimasi anggaran kasar (kisaran, bukan angka pasti) dan daftar bawaan penting. Bila info kurang, buat asumsi dan sebutkan.`,
+    `Plan a trip itinerary: ${a}. Per day: morning, afternoon, evening, rough travel times, food ideas, money-saving tips, and a rainy-day backup. End with a rough budget range (not exact figures) and a packing list. If info is missing, state your assumptions.`),
+  makan: a => L(`Buat rencana makan 7 hari untuk: ${a}. Tabel (hari, sarapan, makan siang, makan malam, camilan) dengan menu yang mudah didapat di Indonesia, lalu daftar belanja per kategori dan 3 tips meal prep. Ini saran umum, bukan pengganti ahli gizi atau dokter.`,
+    `Make a 7-day meal plan for: ${a}. A table (day, breakfast, lunch, dinner, snack) with easy-to-find menus, then a shopping list by category and 3 meal-prep tips. General advice only, not a replacement for a dietitian or doctor.`),
+  olahraga: a => L(`Susun program olahraga untuk: ${a}. Jadwal mingguan (hari, latihan, set × repetisi atau durasi, istirahat), pemanasan dan pendinginan, cara menaikkan beban tiap minggu, dan tanda untuk berhenti. Saran umum, bukan pengganti dokter atau pelatih.`,
+    `Plan a workout program for: ${a}. A weekly schedule (day, exercise, sets × reps or duration, rest), warm-up and cool-down, how to progress each week, and signs to stop. General advice only, not a replacement for a doctor or coach.`),
+  anggaran: a => L(`Bantu menyusun anggaran bulanan dari data ini: ${a}. Pakai pendekatan 50/30/20 sebagai dasar lalu sesuaikan, tampilkan tabel (kategori, nominal, persen), 5 tempat penghematan yang realistis, dan target dana darurat. Hitung dengan teliti dan tampilkan hitungannya.`,
+    `Help build a monthly budget from this data: ${a}. Use the 50/30/20 approach as a base then adjust, show a table (category, amount, percent), 5 realistic places to save, and an emergency-fund target. Calculate carefully and show the math.`),
+  hadiah: a => L(`Beri 10 ide hadiah untuk: ${a}. Kelompokkan: praktis, personal, dan pengalaman. Tiap ide beri alasan satu kalimat dan kisaran harga, ditambah 1 ide buatan sendiri.`,
+    `Give 10 gift ideas for: ${a}. Group them: practical, personal, and experiences. Each with a one-sentence reason and a price range, plus 1 handmade idea.`),
+  // tools
+  analisis: a => L(`Analisis data atau pertanyaan berikut. Ringkas isi data, hitung statistik penting (jumlah, rata-rata, minimum, maksimum, tren) dan tunjukkan hitungannya, temukan anomali dan pola, lalu beri 3 kesimpulan yang bisa ditindaklanjuti. Sebutkan keterbatasan datanya:\n\n${a}`,
+    `Analyse the data or question below. Summarise the data, compute key statistics (count, mean, min, max, trend) and show the working, find anomalies and patterns, then give 3 actionable conclusions. State the data's limitations:\n\n${a}`),
+  ocr: () => L("Salin semua teks yang terlihat pada gambar secara persis (jaga urutan dan struktur seperti tabel atau daftar). Tandai bagian yang tidak terbaca dengan [tidak terbaca]. Lalu beri ringkasan isinya dalam 2 kalimat.",
+    "Copy all the text visible in the image exactly (keep the order and structure such as tables or lists). Mark unreadable parts as [unreadable]. Then give a 2-sentence summary of what it says."),
+  diagram: a => L(`Buat diagram Mermaid untuk: ${a}. Pilih jenis yang paling cocok (flowchart, sequenceDiagram, erDiagram, gantt, classDiagram, stateDiagram-v2, journey, atau pie). Keluarkan satu blok kode \`\`\`mermaid yang valid (label pendek, hindari tanda kurung dan kutip di dalam label), lalu 2 kalimat penjelasan.`,
+    `Make a Mermaid diagram for: ${a}. Pick the best-fitting type (flowchart, sequenceDiagram, erDiagram, gantt, classDiagram, stateDiagram-v2, journey, or pie). Output one valid \`\`\`mermaid code block (short labels, avoid parentheses and quotes inside labels), then 2 sentences of explanation.`),
+  mindmap: a => L(`Buat mind map tentang: ${a}. Keluarkan satu blok kode \`\`\`mermaid dengan sintaks mindmap (root((topik)) lalu cabang bertingkat 3–5 level), label singkat tanpa tanda kutip, lalu 2 kalimat cara membacanya.`,
+    `Make a mind map about: ${a}. Output one \`\`\`mermaid code block using mindmap syntax (root((topic)) then branches 3–5 levels deep), short labels with no quotes, then 2 sentences on how to read it.`),
+  rangkumchat: () => {
+    const c = cur(), msgs = (c ? c.messages : []).filter(m => !m.local && !m.failed && String(m.content || "").trim() && !/^\//.test(String(m.content))).slice(-30);
+    let tr = msgs.map(m => `${m.role === "user" ? L("Aku", "Me") : "Wayyuh AI"}: ${String(m.content).replace(/\s+/g, " ").slice(0, 700)}`).join("\n"); if (tr.length > 14000) tr = tr.slice(-14000);
+    return L(`Rangkum percakapan di bawah ini: ringkasan 3–4 kalimat, poin penting, keputusan yang diambil, dan daftar tindak lanjut (checklist). Jangan menambah hal yang tidak ada:\n\n${tr || "(kosong)"}`,
+      `Summarise the conversation below: a 3–4 sentence summary, key points, decisions made, and a follow-up checklist. Don't add anything that isn't there:\n\n${tr || "(empty)"}`);
+  }
+});
+
+/* ---------- personas ---------- */
+const PERSONAS = [
+  { id: "guru", n: ["Guru sabar", "Patient tutor"], p: "Berperan sebagai guru yang sabar: jelaskan bertahap dengan analogi sederhana dan cek pemahaman dengan satu pertanyaan singkat di akhir." },
+  { id: "dev", n: ["Programmer senior", "Senior engineer"], p: "Berperan sebagai software engineer senior: jawaban teknis dan ringkas, kode yang benar-benar jalan, sebut trade-off dan praktik terbaik." },
+  { id: "editor", n: ["Editor tulisan", "Writing editor"], p: "Berperan sebagai editor: perbaiki kejelasan dan alur tulisan, jelaskan alasan perubahan, dan jaga suara asli penulis." },
+  { id: "karier", n: ["Pelatih karier", "Career coach"], p: "Berperan sebagai pelatih karier: beri saran praktis dan langkah konkret, dan tanyakan konteks bila perlu." },
+  { id: "bisnis", n: ["Konsultan bisnis", "Business consultant"], p: "Berpikir seperti konsultan bisnis: susun masalah secara terstruktur, sebut asumsi, angka kasar, risiko, dan beri rekomendasi yang tegas." },
+  { id: "teman", n: ["Teman curhat", "Supportive friend"], p: "Berperan sebagai teman yang hangat dan empatik: dengarkan dulu, akui perasaan pengguna, jangan menggurui. Bila topiknya serius, sarankan bantuan profesional dengan lembut." },
+  { id: "kritis", n: ["Kritikus jujur", "Honest critic"], p: "Berperan sebagai kritikus yang jujur dan membangun: sebut kelemahan secara langsung beserta perbaikannya, jangan hanya memuji." },
+  { id: "singkat", n: ["Si Singkat", "Brief mode"], p: "Jawab sesingkat mungkin (maksimal 3 kalimat) kecuali pengguna meminta lebih." },
+  { id: "kreatif", n: ["Penulis kreatif", "Creative writer"], p: "Berperan sebagai penulis kreatif: gaya hidup, metafora segar, hindari klise." },
+  { id: "peneliti", n: ["Peneliti kritis", "Careful researcher"], p: "Berperan sebagai peneliti: bedakan fakta, perkiraan, dan opini; sebut ketidakpastian dan cara memverifikasinya." }
+];
+const personaOf = id => PERSONAS.find(p => p.id === id) || null;
+const personaName = p => p ? p.n[cfg.lang === "en" ? 1 : 0] : "";
+function setPersona(id){
+  cfg.persona = personaOf(id) ? id : ""; saveCfg(); renderComposerTools();
+  document.querySelectorAll("#personaGrid [data-persona]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.persona === cfg.persona)));
+  toast(cfg.persona ? t("personaOn", { name: personaName(personaOf(cfg.persona)) }) : t("personaOff"));
+}
+function personaMenu(anchor){
+  showMenu(anchor, [{ header: t("persona") },
+    { label: t("personaNone"), icon: "close", on: !cfg.persona, onClick: () => setPersona("") },
+    ...PERSONAS.map(p => ({ label: personaName(p), icon: "sparkle", on: cfg.persona === p.id, onClick: () => setPersona(p.id) }))]);
+}
+
+/* ---------- answer refiner and "save to notes" ---------- */
+const REFINE = [
+  ["Lebih singkat", "Shorter", "Buat jawabanmu tadi lebih singkat tanpa kehilangan poin penting.", "Make your last answer shorter without losing the key points."],
+  ["Lebih detail", "More detail", "Perluas jawabanmu tadi dengan detail dan contoh tambahan.", "Expand your last answer with more detail and extra examples."],
+  ["Sederhanakan", "Simplify", "Jelaskan ulang jawabanmu tadi dengan bahasa yang lebih sederhana, seperti kepada pemula.", "Explain your last answer again in simpler language, as to a beginner."],
+  ["Jadikan poin-poin", "As bullet points", "Ubah jawabanmu tadi menjadi poin-poin yang rapi.", "Turn your last answer into tidy bullet points."],
+  ["Jadikan tabel", "As a table", "Ubah jawabanmu tadi menjadi tabel markdown yang rapi.", "Turn your last answer into a tidy markdown table."],
+  ["Nada formal", "Formal tone", "Tulis ulang jawabanmu tadi dengan nada formal dan profesional.", "Rewrite your last answer in a formal, professional tone."],
+  ["Nada santai", "Casual tone", "Tulis ulang jawabanmu tadi dengan nada santai dan akrab.", "Rewrite your last answer in a casual, friendly tone."],
+  ["Terjemahkan ke Inggris", "Translate to English", "Terjemahkan jawabanmu tadi ke bahasa Inggris.", "Translate your last answer into English."],
+  ["Terjemahkan ke Indonesia", "Translate to Indonesian", "Terjemahkan jawabanmu tadi ke bahasa Indonesia.", "Translate your last answer into Indonesian."],
+  ["Periksa kesalahan", "Fact-check it", "Periksa jawabanmu tadi: tandai klaim yang mungkin keliru atau tidak pasti, lalu koreksi bila perlu.", "Check your last answer: flag claims that may be wrong or uncertain, then correct them if needed."],
+  ["Beri contoh", "Give examples", "Beri 3 contoh nyata yang memperjelas jawabanmu tadi.", "Give 3 real examples that clarify your last answer."],
+  ["Buat soal latihan", "Quiz me on it", "Buat 5 soal latihan singkat berdasarkan jawabanmu tadi, dengan kunci jawaban di bagian akhir.", "Write 5 short practice questions based on your last answer, with the answer key at the end."]
+];
+function refineMenu(anchor){
+  showMenu(anchor, [{ header: t("refineAns") }, ...REFINE.map(r => ({ label: L(r[0], r[1]), icon: "sparkle", onClick: () => { send(L(r[2], r[3])); } }))]);
+}
+function saveAnswerNote(m){
+  const body = mdToText(stripMemTags(m.content)).replace(/\s+/g, " ").trim().slice(0, 900), now = new Date();
+  notes.push({ text: body, at: `${now.getDate()} ${BULAN[now.getMonth()].slice(0, 3)} ${pad(now.getHours())}.${pad(now.getMinutes())}` });
+  store.set("notes", notes); toast(t("noteSaved"));
+}
+
+/* ---------- follow-up suggestions after an answer ---------- */
+async function suggestFollowups(entry){
+  if (!cfg.followups || !entry || !navigator.onLine || String(entry.content || "").length < 80 || entry.mode === "ocr") return;
+  const c = cur(); if (!c) return;
+  const idx = c.messages.indexOf(entry), u = c.messages.slice(0, idx).reverse().find(x => x.role === "user"); if (!u) return;
+  const model = (caps.models && caps.models[0] && caps.models[0].id) || "fast";
+  const body = { model, history: [], message: L(
+    `Percakapan:\nPengguna: ${String(u.content).slice(0, 600)}\nAsisten: ${String(entry.content).slice(0, 1800)}\n\nTulis 3 pertanyaan lanjutan yang paling mungkin ingin ditanyakan pengguna berikutnya, masing-masing maksimal 10 kata, dalam bahasa yang sama dengan pengguna. Keluarkan HANYA 3 baris, tanpa nomor, tanda hubung, atau tanda kutip.`,
+    `Conversation:\nUser: ${String(u.content).slice(0, 600)}\nAssistant: ${String(entry.content).slice(0, 1800)}\n\nWrite the 3 follow-up questions the user is most likely to ask next, each at most 10 words, in the user's language. Output ONLY 3 lines, with no numbering, dashes, or quotes.`) };
+  try{
+    const { text } = await requestAI(body, { timeout: 30000 });
+    const lines = String(text).split(/\n+/).map(s => s.replace(/^[\s\-*•\d.)]+|["'“”]+$/g, "").replace(/^["'“”]+/, "").trim()).filter(s => s.length > 3 && s.length <= 120).slice(0, 3);
+    if (!lines.length || active || cur() !== c || c.messages[c.messages.length - 1] !== entry || !entry._el) return;
+    document.querySelectorAll(".followups").forEach(x => x.remove());
+    const f = document.createElement("div"); f.className = "followups"; f.setAttribute("role", "group"); f.setAttribute("aria-label", t("followupsL"));
+    for (const q of lines){ const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.addEventListener("click", () => { f.remove(); send(q); }); f.appendChild(b); }
+    const stick = nearBottom(); entry._el.appendChild(f); if (stick) scrollDown(true);
+  }catch(e){ /* suggestions are optional */ }
+}
+
+/* ---------- diagrams: a ```mermaid block in an answer becomes a drawing ---------- */
+let mermaidLoading = null, diagramN = 0;
+function loadMermaid(){
+  if (window.mermaid) return Promise.resolve(window.mermaid);
+  return mermaidLoading || (mermaidLoading = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js";
+    s.onload = () => res(window.mermaid); s.onerror = () => { mermaidLoading = null; rej(new Error("mermaid")); }; document.head.appendChild(s);
+  }));
+}
+async function renderDiagrams(root){
+  if (!root) return;
+  const blocks = [...root.querySelectorAll("pre code.language-mermaid, pre code.language-mmd")].filter(c => !c.dataset.dg);
+  if (!blocks.length) return;
+  blocks.forEach(c => { c.dataset.dg = "1"; });
+  let mm; try{ mm = await loadMermaid(); }catch(e){ return; }
+  mm.initialize({ startOnLoad: false, securityLevel: "strict", theme: isDark() ? "dark" : "neutral", fontFamily: "inherit" });
+  for (const code of blocks){
+    const pre = code.closest("pre"), src = code.textContent.trim(), id = "wyd" + (++diagramN); if (!pre || !src) continue;
+    try{
+      const { svg } = await mm.render(id, src);
+      const fig = document.createElement("figure"); fig.className = "diagram";
+      fig.innerHTML = `<div class="dg-svg">${svg}</div><figcaption><button type="button" class="btn sm dg-copy">${ic("copy")}<span>${esc(t("diagramCopy"))}</span></button><button type="button" class="btn sm dg-svg-dl">${ic("download")}<span>${esc(t("diagramSvg"))}</span></button><button type="button" class="btn sm dg-src">${ic("code")}<span>${esc(t("diagramCode"))}</span></button></figcaption>`;
+      fig.querySelector(".dg-copy").addEventListener("click", () => copyText(src));
+      fig.querySelector(".dg-svg-dl").addEventListener("click", () => download("diagram.svg", fig.querySelector("svg").outerHTML, "image/svg+xml"));
+      fig.querySelector(".dg-src").addEventListener("click", () => { const open = fig.classList.toggle("show-src"); if (open && !fig.querySelector("pre")) fig.appendChild(pre.cloneNode(true)); });
+      (pre.closest(".codeblock") || pre).replaceWith(fig);   // replace the whole code block, header included
+    }catch(e){ document.getElementById("d" + id)?.remove(); document.getElementById(id)?.remove(); }   // invalid diagram: keep the code block
+  }
+}
+
 function helpCard(){
   let h = `<strong>${L("Alat Wayyuh AI", "Wayyuh AI's tools")}</strong><div class='meta'>${L(`Atau tanya apa saja tanpa perintah. Wayyuh AI diciptakan dan dikembangkan oleh ${CREATOR}, powered by ${POWERED}.`, `Or just ask anything. Wayyuh AI was created and developed by ${CREATOR}, powered by ${POWERED}.`)}</div>`;
   for (const [g, gid, gen] of CMD_GROUPS){
@@ -5313,6 +5538,7 @@ function decorateAnswer(el, m){
   const acts = document.createElement("div"); acts.className = "msg-actions";
   acts.append(actBtn("copy", t("copy"), () => copyText(stripMemTags(m.content))));
   const rg = actBtn("refresh", t("regenerate"), () => regenerate(m), "act-regen"); acts.append(rg);
+  acts.append(actBtn("sparkle", t("refineAns"), b => refineMenu(b)), actBtn("file", t("saveNote"), () => saveAnswerNote(m)));
   const up = actBtn("up", t("good"), b => feedback(m, 1, up, down)), down = actBtn("down", t("bad"), b => feedback(m, -1, up, down));
   up.classList.toggle("on", m.fb === 1); down.classList.toggle("on", m.fb === -1);
   acts.append(up, down);
@@ -5439,8 +5665,9 @@ async function askAI(prompt, { entry, mode = "chat", files = [], search = cfg.se
     const { text, meta } = await requestWithRetry(body, { signal: ctrl.signal, onDelta: s => { streamed = true; view.stream(s); } }, n => view.status(t("retrying", { n })));
     if (streamed) await view.settle();
     if (!text.trim()) throw new WayyuhError("server", L("Server membalas tanpa teks. Coba lagi.", "The server replied without text. Try again."));
-    finishAnswer(view, text, meta, { streamed });
+    const done = finishAnswer(view, text, meta, { streamed });
     if (chat || cur()) autoTitle(chat || cur());
+    if (done && mode !== "quiz") suggestFollowups(done);
   }catch(e){
     if (e.kind === "aborted"){ if (e.partial && e.partial.trim()) finishAnswer(view, e.partial, {}, { streamed: true, stopped: true }); else view.remove(); }
     else if (e.partial && e.partial.trim()) finishAnswer(view, e.partial, {}, { streamed: true, partialError: e.message });
@@ -5463,6 +5690,7 @@ function finishAnswer(view, text, meta, { streamed, stopped, partialError }){
   if (!streamed) revealWords(el.querySelector(".body"));
   highlightIn(el); markLast();
   if (stick) scrollDown(true);
+  return entry;
 }
 function failNote(entry, override){
   const el = entry && entry._el; if (!el) return;
@@ -5524,6 +5752,7 @@ function send(raw, opts = {}){
   const files = opts.files || (fromComposer ? pending.slice() : []);
   if (!text && !files.length) return;
   if (active){ toast(L("Tunggu jawaban selesai, atau tekan tombol berhenti.", "Wait for the answer to finish, or press stop."), "err"); return; }
+  document.querySelectorAll(".followups").forEach(x => x.remove());
   if (!navigator.onLine && !/^\//.test(text)){ toast(t("errOffline"), "err"); return; }
   const ui = !files.length && text.match(/^\/(riwayat|history|memori|memory|baru|new)\s*$/i);
   if (fromComposer) clearComposer();
@@ -5559,7 +5788,8 @@ function dispatch(text, entry, { bin = [], fileText = "" } = {}){
     const c = CMD_BY[m[1].toLowerCase()], arg = m[2].trim();
     if (!c){ entry.local = true; saveChats(); return addBot(L(`Perintah \`/${m[1]}\` belum ada. Ketik \`/bantuan\` untuk melihat daftarnya.`, `There's no \`/${m[1]}\` command. Type \`/help\` to see the list.`), { kind: "sys" }); }
     if (c.type === "ai"){
-      if (c.argId && !arg && !fileText){ entry.local = true; saveChats(); return addBot(L(`Tambahkan ${c.argId} setelah perintahnya, misalnya \`/${c.id} ${c.argId}\`.`, `Add ${c.argEn} after the command, e.g. \`/${c.en} ${c.argEn}\`.`), { kind: "sys" }); }
+      if (c.id === "ocr" && !bin.length){ entry.local = true; saveChats(); return addBot(L("Lampirkan gambar dulu (ikon gambar di kotak chat), lalu ketik `/ocr`.", "Attach an image first (the image icon in the composer), then type `/ocr`."), { kind: "sys" }); }
+      if (c.argId && !arg && !fileText && !bin.length){ entry.local = true; saveChats(); return addBot(L(`Tambahkan ${c.argId} setelah perintahnya, misalnya \`/${c.id} ${c.argId}\`.`, `Add ${c.argEn} after the command, e.g. \`/${c.en} ${c.argEn}\`.`), { kind: "sys" }); }
       return askAI(AI_PROMPTS[c.id](arg + fileText), { entry, mode: c.id, files: bin });
     }
     entry.local = true; saveChats();
@@ -5847,6 +6077,7 @@ function renderComposerTools(){
   const im = $("#imageBtn"), imOk = canFile("image/jpeg");
   if (im){ im.classList.toggle("dim", !imOk); im.setAttribute("aria-disabled", String(!imOk)); im.title = imOk ? t("attachImage") : `${t("attachImage")} · ${t("needServer")}`; im.setAttribute("aria-label", im.title); }
   const gp = $("#guruPill"); if (gp) gp.hidden = !cfg.guru;
+  const pp = $("#personaPill"); if (pp){ pp.hidden = !cfg.persona; if (cfg.persona) pp.querySelector("span").textContent = personaName(personaOf(cfg.persona)); }
   $("#composer").classList.toggle("guru", !!cfg.guru);
   if (cfg.guru){ input.placeholder = t("guruPh"); }
   else input.placeholder = innerWidth < 560 ? t("placeholder") : $("#dock").classList.contains("in-hero") ? t("placeholderHome") : innerWidth < 560 ? t("placeholder") : t("placeholderLong");
@@ -5862,7 +6093,7 @@ function modelMenu(anchor){
   ]);
 }
 /* palette for slash commands */
-const GROUP_LOOK = { learn: ["cap", "var(--cyan)"], write: ["write", "var(--blue)"], plan: ["sparkle", "var(--violet)"], notes: ["file", "#60A5FA"],
+const GROUP_LOOK = { dev: ["code", "#60A5FA"], biz: ["bolt", "#F59E0B"], life: ["sun", "#34D399"], learn: ["cap", "var(--cyan)"], write: ["write", "var(--blue)"], plan: ["sparkle", "var(--violet)"], notes: ["file", "#60A5FA"],
   time: ["clock", "#38BDF8"], tools: ["grid", "#A78BFA"], memory: ["brain", "#34D399"], sunday: ["sun", "var(--cyan)"] };
 let palIndex = 0, palItems = [], palOpen = false;
 function setPal(o){ palOpen = o; const p = $("#palette"); if (p){ p.classList.toggle("open", o); p.setAttribute("aria-hidden", String(!o)); } }
@@ -5913,6 +6144,8 @@ function initComposer(){
   input = $("#input"); sendBtn = $("#sendBtn");
   $("#plusBtn").insertAdjacentHTML("afterend", `<button type="button" class="guru-pill" id="guruPill" hidden>${ic("cap")}<span data-i18n="guruMode">${esc(t("guruMode"))}</span>${ic("close")}</button>`);
   $("#guruPill").addEventListener("click", () => toggleGuru(false));
+  $("#guruPill").insertAdjacentHTML("afterend", `<button type="button" class="guru-pill persona-pill" id="personaPill" hidden>${ic("brain")}<span></span>${ic("close")}</button>`);
+  $("#personaPill").addEventListener("click", () => setPersona(""));
   $("#plusBtn").addEventListener("click", e => {
     const btn = e.currentTarget, models = caps.models || MODEL_DEFAULTS;
     const curM = models.find(m => m.id === cfg.model) || models[0];
@@ -5922,6 +6155,7 @@ function initComposer(){
       { label: caps.search ? t("webSearch") : `${t("webSearch")} · ${t("needServer")}`, icon: "globe", on: !!(cfg.search && caps.search), disabled: !caps.search,
         onClick: () => { cfg.search = !cfg.search; saveCfg(); renderComposerTools(); toast(cfg.search ? t("webSearchOn") : t("webSearch")); } },
       { label: t("guruMode"), icon: "cap", on: !!cfg.guru, hint: t("guruHint"), onClick: () => { toggleGuru(); } },
+      { label: t("persona"), icon: "brain", hint: cfg.persona ? personaName(personaOf(cfg.persona)) : t("personaNone"), onClick: () => { personaMenu(btn); return true; } },
       { label: t("modelPick"), icon: "sparkle", hint: modelLabel(curM), onClick: () => { modelMenu(btn); return true; } },
       { label: t("tools"), icon: "grid", onClick: () => { input.value = "/"; input.focus(); palIndex = 0; updatePalette(); updateSend(); } }
     ]);
@@ -6945,6 +7179,8 @@ function openSettings(startSec){
     <h3>${esc(t("setStyle"))}</h3>
     <label class="switch-row" for="setGuru"><span>${esc(t("guruMode"))}<small class="sw-h">${esc(t("guruSetH"))}</small></span><input type="checkbox" class="switch" id="setGuru"${cfg.guru ? " checked" : ""}></label>
     <label class="switch-row" for="setAutoTitle"><span>${esc(t("autoTitleL"))}<small class="sw-h">${esc(t("autoTitleH"))}</small></span><input type="checkbox" class="switch" id="setAutoTitle"${cfg.autoTitle ? " checked" : ""}></label>
+    <label class="switch-row" for="setFollow"><span>${esc(t("followupsL"))}<small class="sw-h">${esc(t("followupsH"))}</small></span><input type="checkbox" class="switch" id="setFollow"${cfg.followups ? " checked" : ""}></label>
+    <div class="field"><label>${esc(t("persona"))}</label><div class="persona-grid" id="personaGrid">${PERSONAS.map(p => `<button type="button" data-persona="${p.id}" aria-pressed="${cfg.persona === p.id}">${esc(personaName(p))}</button>`).join("")}</div><small>${esc(t("personaH"))}</small></div>
     <div class="field"><label for="setCustom">${esc(t("setCustom"))}</label><textarea id="setCustom" maxlength="1500" rows="3"></textarea><small>${esc(t("setCustomH"))}</small></div>
     <div class="grid2">
       ${segField("tone", t("setTone"), [["santai", t("toneSantai")], ["sopan", t("toneSopan")], ["ceria", t("toneCeria")]], cfg.tone)}
@@ -7014,6 +7250,7 @@ function openSettings(startSec){
     });
   });
   showSec(typeof startSec === "string" && sh.querySelector(`.set-sec[data-sec="${startSec}"]`) ? startSec : "general");
+  sh.querySelectorAll("#personaGrid [data-persona]").forEach(b => b.addEventListener("click", () => setPersona(cfg.persona === b.dataset.persona ? "" : b.dataset.persona)));
   $("#setExport").addEventListener("click", () => {
     const data = { app: "wayyuh", kind: "backup", version: 1, exported: new Date().toISOString(), cfg, chats, projects, memories, notes, tasks, memAuto };
     download(`wayyuh-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), "application/json");
@@ -7095,7 +7332,7 @@ function openSettings(startSec){
     cfg.lang = val("lang") || cfg.lang; cfg.tone = val("tone") || cfg.tone; cfg.len = val("len") || cfg.len;
     cfg.custom = $("#setCustom").value.trim().slice(0, 1500);
     memAuto = $("#setMemAuto").checked; store.set("memAuto", memAuto);
-    cfg.autoTitle = $("#setAutoTitle").checked;
+    cfg.autoTitle = $("#setAutoTitle").checked; cfg.followups = $("#setFollow").checked;
     cfg.guru = $("#setGuru").checked;
     const seasonBefore = seasonOn(), accentBefore = cfg.accent;
     cfg.season = val("season") || cfg.season; cfg.accent = val("accent") || cfg.accent;
