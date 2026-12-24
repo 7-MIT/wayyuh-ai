@@ -30,16 +30,9 @@ Trailer peluncuran Wayyuh AI (48 detik, 1080p, 24 fps, stereo): AI yang digabung
 - `trailer/audio.py` mensintesis musiknya dengan numpy saja (detak jantung, riser, dentuman, beat penuh yang pas dengan potongan gambar).
 - Gabungkan: `ffmpeg -framerate 24 -i frames/f%05d.jpg -i score.wav -c:v libx264 -crf 24 -pix_fmt yuv420p -c:a aac wayyuh-ai-trailer.mp4`.
 
-## Akun dan sinkronisasi
+## Penyimpanan data
 
-Akun bersifat opsional (masuk atau daftar dari bagian Profil). Satu akun menyimpan chat, memori, proyek, catatan, tugas, pengaturan, avatar, dan aktivitas di United Wayyuh Server (Supabase), dan data itu ikut ke perangkat mana pun saat masuk.
-
-- Basis data: tabel `public.wayyuh_sync` (satu baris per `user_id` + `key`; kunci `cfg`, `avatar`, `act`, `projects`, `memories`, `notes`, `tasks`, `memAuto`, dan `chat:<id>`). Row level security membatasi tiap akun hanya ke barisnya sendiri; `anon` tidak punya akses.
-- Autentikasi: email dan kata sandi, atau **Masuk dengan Google**, lewat Supabase Auth (penyedia Google sudah aktif di project; alamat produksi harus ada di Redirect URLs). Kunci publik (`ACC_KEY`) memang aman ada di browser.
-- Sinkronisasi memakai hash per baris: hanya baris yang berubah dikirim, penghapusan ikut menyebar, dan keluar dari akun membersihkan data di perangkat setelah tersimpan.
-- Wallpaper buatan sendiri, lokasi cuaca, dan status tampilan perangkat tidak ikut disinkronkan.
-
-Pengaturan yang perlu ada di dashboard Supabase supaya pendaftaran dan tautan email berfungsi: **Authentication → URL Configuration** (Site URL dan Redirect URLs berisi alamat produksi, mis. `https://ai.wayyuh.org`) dan **SMTP kustom** agar email konfirmasi terkirim ke alamat siapa pun.
+Tidak ada akun atau login. Semua data (chat, memori, proyek, catatan, tugas, pengaturan, avatar) tersimpan hanya di browser perangkat ini (localStorage dan IndexedDB). Satu-satunya yang dikirim keluar adalah isi pesan ke server AI intelligence.7mit, cuaca ke Open-Meteo bila fitur itu dinyalakan, dan aset (foto, huruf, pustaka) dari CDN. Pindah perangkat lewat ekspor dan impor JSON di Pengaturan, Akun & data.
 
 ## Halaman hukum
 
@@ -59,7 +52,7 @@ Tombol model di kotak chat menawarkan **Fast** dan **Pro**. Aplikasi mengikuti s
 ## Fitur AI (alat, persona, saran, diagram)
 
 - **31 alat AI baru** (total 69 perintah `/`), muncul di palet, Jelajahi, dan `/bantuan`: menulis (`/balas`, `/email`, `/nada`, `/caption`, `/judul`), koding (`/debug`, `/review`, `/regex`, `/sql`, `/tes`), bisnis dan karier (`/lamaran`, `/cv`, `/wawancara`, `/bisnis`, `/swot`, `/notulen`, `/pitch`), sehari-hari (`/liburan`, `/makan`, `/olahraga`, `/anggaran`, `/hadiah`), belajar (`/belajar`, `/kartu`), berpikir (`/bandingkan`, `/keputusan`), dan alat (`/analisis`, `/ocr`, `/diagram`, `/mindmap`, `/rangkumchat`). Perintah yang butuh teks panjang bisa dipasangkan dengan berkas yang diunggah.
-- **Persona**: 10 peran (guru sabar, programmer senior, editor, pelatih karier, konsultan bisnis, teman curhat, kritikus jujur, si singkat, penulis kreatif, peneliti kritis). Pilih di menu "+" atau Pengaturan, Gaya jawaban. Ikut tersinkron ke akun.
+- **Persona**: 10 peran (guru sabar, programmer senior, editor, pelatih karier, konsultan bisnis, teman curhat, kritikus jujur, si singkat, penulis kreatif, peneliti kritis). Pilih di menu "+" atau Pengaturan, Gaya jawaban. Tersimpan di perangkat.
 - **Saran pertanyaan lanjutan**: tiga chip setelah jawaban panjang (bisa dimatikan di Pengaturan). Memakai satu permintaan tambahan ke model pertama.
 - **Ubah jawaban** (ikon kilau di bawah jawaban): lebih singkat/detail, sederhanakan, poin-poin, tabel, nada formal/santai, terjemahkan, periksa kesalahan, beri contoh, buat soal latihan. **Simpan ke catatan** menyimpan jawaban ke daftar catatan.
 - **Diagram otomatis**: blok kode ` ```mermaid ` dalam jawaban digambar sebagai diagram (pustaka Mermaid dari jsDelivr, dimuat hanya saat dibutuhkan), dengan tombol salin kode, unduh SVG, dan lihat kode. Bila sintaksnya tidak valid, kode ditampilkan apa adanya.
